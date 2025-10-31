@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChatApp - Phone Verification</title>
+    <style>
+      body {
+        background-color: #f5f7fa;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .card {
+        background: white;
+        padding: 40px 35px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        width: 360px;
+      }
+      .logo {
+        color: #28a745;
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      h2 {
+        margin-bottom: 10px;
+        font-size: 20px;
+        color: #222;
+      }
+      p {
+        font-size: 14px;
+        color: #555;
+        margin-bottom: 25px;
+      }
+      label {
+        display: block;
+        text-align: left;
+        font-weight: 500;
+        color: #333;
+        font-size: 14px;
+        margin-bottom: 6px;
+      }
+      .input-group {
+        display: flex;
+        align-items: center;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #fff;
+      }
+      select,
+      input {
+        border: none;
+        outline: none;
+        padding: 10px;
+        font-size: 14px;
+      }
+      select {
+        background: #f3f3f3;
+        border-right: 1px solid #ddd;
+      }
+      input[type='text'] {
+        flex: 1;
+      }
+      .btn {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 12px;
+        width: 100%;
+        border-radius: 6px;
+        margin-top: 20px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background-color: #218838;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="logo">logo</div>
+      <h2>Welcome to ChatApp</h2>
+      <p>Enter your phone number to get started</p>
+
+      <form id="phoneForm">
+        <label for="phone">Phone Number</label>
+        <div class="input-group">
+          <select name="country_code" id="country_code">
+            <option value="+1">+1</option>
+            <option value="+44">+44</option>
+            <option value="+91" selected>+91</option>
+          </select>
+          <input type="text" id="phone" name="phone" placeholder="Enter your phone number" required />
+        </div>
+
+        <button type="submit" class="btn">Send OTP</button>
+      </form>
+    </div>
+    <script>
+      document.getElementById('phoneForm').addEventListener('submit', function (event) {
+        event.preventDefault()
+        const countryCode = document.getElementById('country_code').value
+        const phoneNumber = document.getElementById('phone').value
+        const fullPhoneNumber = countryCode + phoneNumber
+      
+        fetch('/api/login/phone_number', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ phone_number: fullPhoneNumber })
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              window.location.href = '/api/login/verify-otp'
+            } else {
+              alert('Error sending OTP: ' + data.error)
+            }
+          })
+          .catch((error) => {
+            console.error('Error:', error)
+            alert('An error occurred while sending OTP.')
+          })
+      })
+    </script>
+  </body>
+</html>

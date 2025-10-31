@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChatApp - Verify OTP</title>
+    <style>
+      body {
+        background-color: #f5f7fa;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .card {
+        background: white;
+        padding: 40px 35px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        width: 360px;
+      }
+      .logo {
+        color: #28a745;
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      h2 {
+        margin-bottom: 8px;
+        font-size: 20px;
+        color: #222;
+      }
+      p {
+        font-size: 14px;
+        color: #555;
+        margin-bottom: 25px;
+      }
+      .otp-inputs {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+      .otp-inputs input {
+        width: 40px;
+        height: 45px;
+        text-align: center;
+        font-size: 18px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        outline: none;
+        transition: border-color 0.3s;
+      }
+      .otp-inputs input:focus {
+        border-color: #28a745;
+      }
+      .resend {
+        font-size: 13px;
+        color: #777;
+        margin-bottom: 20px;
+      }
+      .resend span {
+        color: #28a745;
+        font-weight: 500;
+      }
+      .btn {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 12px;
+        width: 100%;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background-color: #218838;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="logo">logo</div>
+      <h2>Welcome to ChatApp</h2>
+      <p>Enter your phone number to get started</p>
+
+      <h3 style="margin-bottom: 10px;">Verify Your Number</h3>
+      <p>Enter the 6-digit code sent to your phone</p>
+
+      <form action="{{ url_for('api_login.verify_otp') }}" method="POST">
+        <div class="otp-inputs">
+          {% for i in range(6) %}
+            <input type="text" name="otp{{ i }}" maxlength="1" required />
+          {% endfor %}
+        </div>
+
+        <div class="resend">
+          Resend code in <span id="timer">27s</span>
+        </div>
+
+        <button type="submit" class="btn">Verify Code</button>
+      </form>
+    </div>
+
+    <script>
+      // Auto-focus OTP inputs
+      const inputs = document.querySelectorAll('.otp-inputs input')
+      inputs.forEach((input, index) => {
+        input.addEventListener('input', () => {
+          if (input.value.length === 1 && index < inputs.length - 1) {
+            inputs[index + 1].focus()
+          }
+        })
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !input.value && index > 0) {
+            inputs[index - 1].focus()
+          }
+        })
+      })
+      
+      // Simple countdown timer
+      let seconds = 27
+      const timerElement = document.getElementById('timer')
+      const interval = setInterval(() => {
+        seconds--
+        timerElement.textContent = seconds + 's'
+        if (seconds <= 0) {
+          clearInterval(interval)
+          timerElement.innerHTML = '<a href="{{ url_for("api_login.resend_otp") }}">Resend now</a>'
+        }
+      }, 1000)
+    </script>
+  </body>
+</html>
